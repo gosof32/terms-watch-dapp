@@ -323,11 +323,15 @@ function renderSnapshot(snap, title) {
     `<li><b>${esc(c.clause)}</b>: ${esc(c.old)} &rarr; ${esc(c.new)}${c.material ? ' <span class="badge st-MATERIAL_CHANGE">material</span>' : ""}</li>`).join("");
   const values = Object.entries(snap.values || {}).map(([k, v]) =>
     `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td><td>${esc(snap.states?.[k] || "")}</td><td class="quote">${snap.quotes?.[k] ? `&ldquo;${esc(snap.quotes[k])}&rdquo;` : "—"}</td></tr>`).join("");
+  // Snapshot "why" is a per-clause dict {clauseName: reason} (contract
+  // terms_watch.py line ~900); only clauses with a non-empty reason render.
+  const whys = Object.entries(snap.why || {}).filter(([, v]) => v).map(([k, v]) =>
+    `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("");
   return `<div class="snap">
     <div class="row-between"><b>${esc(title)}</b>${statusBadge(snap.status)}</div>
     <div class="muted small">Snapshot #${esc(snap.n)} &middot; taken ${fmtTs(snap.taken_at)} &middot; baseline #${esc(snap.baseline_n)} &middot; schema v${esc(snap.schema_version)}</div>
     ${snap.error ? `<p class="status error">${esc(snap.error)}</p>` : ""}
-    ${snap.why ? `<p class="muted small">Why: ${esc(snap.why)}</p>` : ""}
+    ${whys ? `<p class="muted small">Why (per clause):</p><ul>${whys}</ul>` : ""}
     ${values ? `<table class="tbl"><thead><tr><th>Clause</th><th>Value</th><th>State</th><th>Verbatim quote</th></tr></thead><tbody>${values}</tbody></table>` : ""}
     ${changes ? `<p><b>Changes vs baseline:</b></p><ul>${changes}</ul>` : ""}
   </div>`;
