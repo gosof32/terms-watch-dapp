@@ -1,119 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Terms Watch — GenLayer Studionet dApp</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="topbar">
-  <div class="brand">
-    <h1>Terms Watch</h1>
-    <p class="tagline">Consensus-verified policy change log &mdash; GenLayer Intelligent Contract</p>
-  </div>
-  <div class="net">
-    <span class="pill" id="net-pill" title="Network">Studionet &middot; chain 61999 (testnet)</span>
-    <button id="connect-btn" class="btn primary">Connect wallet</button>
-    <span id="account-label" class="account hidden"></span>
-  </div>
-</header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Terms Watch · know the moment a policy changes, on GenLayer</title>
+    <meta
+      name="description"
+      content="Terms Watch: GenLayer validators read live policy pages, an LLM proposes clause values with verbatim quotes, and the contract verifies every quote before any value is accepted."
+    />
+    <meta name="theme-color" content="#1f6feb" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://terms-watch-dapp.vercel.app/" />
 
-<main>
-  <section class="card" id="contract-card">
-    <h2>Contract</h2>
-    <div class="kv">
-      <span>Address</span>
-      <code id="contract-address">0xfC43bB6bE40Ca7F923C70647EE203912bA3df124</code>
-      <a id="contract-explorer" href="https://explorer-studio.genlayer.com/address/0xfC43bB6bE40Ca7F923C70647EE203912bA3df124" target="_blank" rel="noopener">Explorer &#8599;</a>
-      <button class="btn small" id="copy-address">Copy</button>
-    </div>
-    <div class="kv">
-      <span>Source</span>
-      <a href="https://github.com/gosof32/genlayer-terms-watch" target="_blank" rel="noopener">github.com/gosof32/genlayer-terms-watch</a>
-    </div>
-    <div class="kv">
-      <span>RPC</span>
-      <code>https://studio.genlayer.com/api</code>
-    </div>
-    <p class="muted">Testnet only. Reads work without a wallet. Writes need MetaMask connected to Studionet and test GEN.</p>
-    <div id="sdk-status" class="status info">Loading GenLayer SDK&hellip;</div>
-  </section>
-
-  <section class="card" id="stats-card">
-    <h2>Registry stats</h2>
-    <div id="stats" class="stats"><p class="muted">Loading&hellip;</p></div>
-    <div id="limits" class="muted small"></div>
-  </section>
-
-  <div class="grid">
-    <section class="card" id="watches-card">
-      <div class="row-between">
-        <h2>Watches</h2>
-        <button id="refresh-btn" class="btn small">Refresh</button>
-      </div>
-      <div id="watch-list"><p class="muted">Loading&hellip;</p></div>
-    </section>
-
-    <section class="card" id="detail-card">
-      <h2 id="detail-title">Watch detail</h2>
-      <div id="watch-detail"><p class="muted">Select a watch on the left to see its clauses, latest snapshot, history and change log.</p></div>
-    </section>
-  </div>
-
-  <section class="card" id="register-card">
-    <h2>Register a new watch</h2>
-    <p class="muted">Anyone can register a watch. The contract validates the name (2&ndash;80 chars), the URL (plain <code>https</code>, public host, max 300 chars), the kind, and the clause schema (max 12 clauses). At most 25 watches per owner, 500 total.</p>
-    <form id="register-form">
-      <label>Name <input id="reg-name" type="text" placeholder="e.g. Steam Refunds" maxlength="80" required></label>
-      <label>Page URL <input id="reg-url" type="url" placeholder="https://store.steampowered.com/steam_refunds/" required></label>
-      <label>Kind
-        <select id="reg-kind">
-          <option value="terms">terms</option>
-          <option value="refund" selected>refund</option>
-          <option value="privacy">privacy</option>
-          <option value="fees">fees</option>
-          <option value="other">other</option>
-        </select>
-      </label>
-      <label>Clauses (JSON array)
-        <textarea id="reg-clauses" rows="10" spellcheck="false" placeholder='[{"name": "refund_window_days", "type": "int", "unit": "day", "hint": "days of purchase", "material": true}]' required></textarea>
-      </label>
-      <div class="row">
-        <span class="muted small">Fill an example:</span>
-        <button type="button" class="btn small example" data-example="steam">Steam Refunds</button>
-        <button type="button" class="btn small example" data-example="gumroad">Gumroad pricing</button>
-        <button type="button" class="btn small example" data-example="github">GitHub ToS</button>
-        <button type="button" class="btn small example" data-example="ddg">DuckDuckGo Privacy</button>
-      </div>
-      <div id="reg-error" class="status error hidden"></div>
-      <button type="submit" class="btn primary" id="reg-submit">Register watch</button>
-    </form>
-    <p class="muted small">Clause fields: <code>name</code> (snake_case, 2&ndash;40 chars, unique), <code>type</code> (<code>int</code> | <code>decimal</code> | <code>bool</code> | <code>enum</code>), <code>hint</code> (3&ndash;80 chars, a phrase from the clause&rsquo;s sentence), <code>material</code> (true/false, at least one must be material). Optional: <code>unit</code>, <code>options</code> (enum, 2&ndash;12), <code>absent</code> (&ldquo;true&rdquo;/&ldquo;false&rdquo;, bool only), <code>tolerance</code> (decimal only).</p>
-  </section>
-
-  <section class="card" id="check-card">
-    <h2>Did the terms change since&hellip;?</h2>
-    <p class="muted">Ask the contract whether a watch&rsquo;s material terms are unchanged since a moment in time. Returns true only if the baseline was set at or before that time, no material change was observed after it, and the latest snapshot is verified and not a material change.</p>
-    <form id="check-form" class="row">
-      <label>Watch ID <input id="check-id" type="number" min="1" value="1" required></label>
-      <label>Since (date &amp; time) <input id="check-ts" type="datetime-local" required></label>
-      <button type="submit" class="btn primary">Check</button>
-    </form>
-    <div id="check-result" class="status hidden"></div>
-  </section>
-
-  <section class="card" id="tx-card">
-    <h2>Transactions</h2>
-    <p class="muted">Every write shows here: submitted &rarr; pending consensus &rarr; finalized (or error). GenLayer consensus usually takes 1&ndash;2 minutes per transaction.</p>
-    <div id="tx-log"><p class="muted">No transactions yet in this session.</p></div>
-  </section>
-</main>
-
-<footer>
-  <p class="muted small">Terms Watch dApp &middot; static, no build step &middot; SDK <code>genlayer-js@1.1.8</code> loaded from esm.sh &middot; contract <code>0xfC43bB6bE40Ca7F923C70647EE203912bA3df124</code> on Studionet (chain 61999) &middot; testnet only, no mainnet.</p>
-</footer>
-
-<script type="module" src="app.js"></script>
-</body>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Terms Watch" />
+    <meta property="og:title" content="Terms Watch · Know the moment a policy changes" />
+    <meta
+      property="og:description"
+      content="Register a policy page, watch its clauses, and get the change on the record — with the verbatim quote that proves it. Settled by GenLayer validator consensus."
+    />
+    <meta property="og:url" content="https://terms-watch-dapp.vercel.app/" />
+    <meta property="og:image" content="https://terms-watch-dapp.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Terms Watch: consensus-verified policy change log — GenLayer validators read the live page and the contract verifies every quote"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Terms Watch · Know the moment a policy changes" />
+    <meta
+      name="twitter:description"
+      content="Register a policy page, watch its clauses, and get the change on the record — with the verbatim quote that proves it."
+    />
+    <meta name="twitter:image" content="https://terms-watch-dapp.vercel.app/og.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
