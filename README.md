@@ -9,11 +9,10 @@ page before any value is accepted. When the terms change, the change is on the
 record — with the quote that proves it. No oracle operator, no API key, no
 admin.
 
-- **Live demo:** https://terms-watch-dapp.vercel.app/ (Vercel; also works on GitHub Pages)
+- **Live demo:** https://terms-watch-dap.vercel.app/ (Vercel)
 - Contract on GenLayer Studionet (chain 61999):
   [`0xfC43bB6bE40Ca7F923C70647EE203912bA3df124`](https://explorer-studio.genlayer.com/address/0xfC43bB6bE40Ca7F923C70647EE203912bA3df124)
-- Contract source, tests and the full deployment record:
-  [gosof32/genlayer-terms-watch](https://github.com/gosof32/genlayer-terms-watch)
+- Contract source: [`contracts/terms_watch.py`](contracts/terms_watch.py) (1,090 lines, the exact deployed code; canonical repo with tests and the full deployment record: [gosof32/genlayer-terms-watch](https://github.com/gosof32/genlayer-terms-watch))
 
 ![Watch board](docs/screenshots/board-1280.png)
 
